@@ -3,7 +3,18 @@ bits 64
 COM1 equ 0x3F8
 
 global serial_init
+global serial_putchar
 global serial_print
+;global serial_print_hex
+global serial_print_dec
+
+section .rodata
+    hex_chars db "0123456789ABCDEF"
+
+section .bss
+    num_buf resb 24
+
+section .text 
 
 serial_init:
     mov dx, COM1 + 1
@@ -46,4 +57,24 @@ serial_print:
     out dx, al
     jmp serial_print
 .end:
+    ret
+
+serial_print_dec:
+    push rbx
+    push rdx
+    lea rdi, [rel num_buf + 20]
+    mov byte [rdi], 0
+    mov rbx, 10
+.loop:
+    xor rdx, rdx
+    div rbx
+    dec rdi
+    add dl, '0'
+    mov [rdi], dl
+    test rax, rax
+    jnz .loop
+    mov rsi, rdi
+    call serial_print
+    pop rdx
+    pop rbx
     ret
