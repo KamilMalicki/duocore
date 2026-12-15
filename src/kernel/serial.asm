@@ -1,0 +1,49 @@
+bits 64
+
+COM1 equ 0x3F8
+
+global serial_init
+global serial_print
+
+serial_init:
+    mov dx, COM1 + 1
+    xor al, al
+    out dx, al          ; Wyłącz przerwania
+
+    mov dx, COM1 + 3
+    mov al, 0x80
+    out dx, al          ; Włącz DLAB (ustawianie prędkości)
+
+    mov dx, COM1
+    mov al, 0x03
+    out dx, al          ; Dzielnik młodszy bajt (38400 baud)
+
+    mov dx, COM1 + 1
+    xor al, al
+    out dx, al          ; Dzielnik starszy bajt
+
+    mov dx, COM1 + 3
+    mov al, 0x03
+    out dx, al          ; 8 bitów, brak parzystości, 1 bit stopu (8N1)
+
+    mov dx, COM1 + 2
+    mov al, 0xC7
+    out dx, al          ; Włącz FIFO
+    ret
+
+serial_print:
+    lodsb
+    test al, al
+    jz .end
+    mov ah, al
+.wait:
+    mov dx, COM1 + 5
+    in al, dx
+    test al, 0x20
+    jz .wait
+    mov al, ah
+    mov dx, COM1
+    out dx, al
+    jmp serial_print
+.end:
+    ret
