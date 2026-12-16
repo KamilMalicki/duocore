@@ -3,16 +3,16 @@ bits 64
 COM1 equ 0x3F8
 
 global serial_init
-global serial_putchar
 global serial_print
-;global serial_print_hex
+global serial_print_hex
 global serial_print_dec
 
-section .rodata
+section .rodata 
     hex_chars db "0123456789ABCDEF"
 
 section .bss
     num_buf resb 24
+    hex_buf resb 19
 
 section .text 
 
@@ -60,9 +60,13 @@ serial_print:
     ret
 
 serial_print_dec:
-    push rbx
+
+    push rdi
     push rdx
-    lea rdi, [rel num_buf + 20]
+    push rbx
+    push rax
+    
+    lea rdi, [rel num_buf + 20] 
     mov byte [rdi], 0
     mov rbx, 10
 .loop:
@@ -75,6 +79,46 @@ serial_print_dec:
     jnz .loop
     mov rsi, rdi
     call serial_print
-    pop rdx
+    
+    pop rax
     pop rbx
+    pop rdx
+    pop rdi
+    
+    ret
+
+serial_print_hex:
+
+    push rsi
+    push rdi
+    push rdx
+    push rcx
+    push rax
+
+    lea rdi, [rel hex_buf]
+    lea rsi, [rel hex_chars]
+    mov byte [rdi], '0'
+    mov byte [rdi + 1], 'x'
+    mov byte [rdi + 18], 0
+    add rdi, 2
+    mov rcx, 16
+.loop:
+    rol rax, 4
+    mov rdx, rax
+    and rdx, 0x0f
+    mov dl, [rsi + rdx]
+    mov [rdi], dl
+    inc rdi
+    dec rcx
+    jnz .loop
+    lea rsi, [rel hex_buf]
+    call serial_print
+
+
+    pop rax
+    pop rcx
+    pop rdx
+    pop rdi
+    pop rsi
+
     ret
