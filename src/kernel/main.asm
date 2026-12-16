@@ -8,6 +8,7 @@ extern serial_print_hex
 
 extern cpu_init
 extern cpu_vendor
+extern cpu_brand
 
 COM1 equ 0x3F8
 
@@ -18,6 +19,7 @@ section .rodata
 
     ; ### CPU
     CPU_Vendor_label:     db 13, 10, "CPU Vendor: ", 0
+    CPU_Brand_label:      db 13, 10, "CPU Brand: ", 0
 
 section .bss
 align 16
@@ -47,6 +49,12 @@ _start:
     call serial_print
     
     lea rsi, [rel cpu_vendor]
+    call serial_print
+    
+    lea rsi, [rel CPU_Brand_label]
+    call serial_print
+    
+    lea rsi, [rel cpu_brand]
     call serial_print
 
 .halt:
