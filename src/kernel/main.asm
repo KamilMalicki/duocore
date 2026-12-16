@@ -7,16 +7,17 @@ extern serial_print_dec
 extern serial_print_hex
 
 extern cpu_init
-extern cpu_vendor
-extern cpu_brand
+extern cpu_print_info
 
 COM1 equ 0x3F8
 
 section .rodata
-    version:              db "0.0.2", ' ', 0
-    year:                 dq  2026, 0
-    msg:                  db  13, 10, "Welcome in DUO-CORE ", 13, 10, 0
-
+    version:              db "0.0.2", 13, 10, 0
+    msg:                  db  13, 10, 
+                            "Welcome in DUO-CORE ", 13, 10,
+                            "Written by Kamil Malicki", 13, 10,
+                            "Github: https://github.com/KamilMalicki/DuoCore", 13, 10, 0
+    
     ; ### CPU
     CPU_Vendor_label:     db 13, 10, "CPU Vendor: ", 0
     CPU_Brand_label:      db 13, 10, "CPU Brand: ", 0
@@ -34,28 +35,17 @@ _start:
     xor rbp, rbp
 
     call serial_init
-    call cpu_init
 
+    ; PART 1 [HELLO AND VERSION]
     lea rsi, [rel msg]
     call serial_print
 
     lea rsi, [rel version]
     call serial_print
 
-    mov rax, [rel year]
-    call serial_print_dec
-
-    lea rsi, [rel CPU_Vendor_label]
-    call serial_print
-    
-    lea rsi, [rel cpu_vendor]
-    call serial_print
-    
-    lea rsi, [rel CPU_Brand_label]
-    call serial_print
-    
-    lea rsi, [rel cpu_brand]
-    call serial_print
+    ; PART 2 [CPU]
+    call cpu_init
+    call cpu_print_info
 
 .halt:
     cli
