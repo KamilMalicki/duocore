@@ -6,13 +6,18 @@ extern serial_print
 extern serial_print_dec
 extern serial_print_hex
 
+extern cpu_init
+extern cpu_vendor
+
 COM1 equ 0x3F8
 
 section .rodata
-    serial_enter:   db  13, 10, 0 
-    version:        db "0.0.2", ' ', 0
-    year:           dq  2026, 0
-    msg:            db "Welcome in DUO-CORE ", 13, 10, 0
+    version:              db "0.0.2", ' ', 0
+    year:                 dq  2026, 0
+    msg:                  db  13, 10, "Welcome in DUO-CORE ", 13, 10, 0
+
+    ; ### CPU
+    CPU_Vendor_label:     db 13, 10, "CPU Vendor: ", 0
 
 section .bss
 align 16
@@ -27,6 +32,7 @@ _start:
     xor rbp, rbp
 
     call serial_init
+    call cpu_init
 
     lea rsi, [rel msg]
     call serial_print
@@ -37,11 +43,11 @@ _start:
     mov rax, [rel year]
     call serial_print_dec
 
-    lea rsi, [rel serial_enter]
+    lea rsi, [rel CPU_Vendor_label]
     call serial_print
-
-    mov rax, 0xDEADBEEF
-    call serial_print_hex
+    
+    lea rsi, [rel cpu_vendor]
+    call serial_print
 
 .halt:
     cli
