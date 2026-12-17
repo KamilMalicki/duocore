@@ -1,5 +1,6 @@
 global limine_hhdm_request
 global limine_memmap_request
+global limine_fb_request
 
 section .limine_requests_start alloc write align=8
 limine_requests_start:
@@ -8,6 +9,13 @@ limine_requests_start:
 section .limine_requests alloc write align=8
 limine_base_revision:
     dq 0xf9562b2d5c95a6c8, 0x6a7b384944536bdc, 2
+
+limine_fb_request:
+    dq 0xc7b1dd30df4c8b88, 0x0a82e883a194f07b
+    dq 0x9d5827dcd881dd75, 0xa3148604f6fab11b
+    dq 0
+    dq 0
+
 
 limine_hhdm_request:
     ; LIMINE_COMMON_MAGIC (16 bajtów)

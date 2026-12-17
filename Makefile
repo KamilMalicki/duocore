@@ -1,8 +1,8 @@
 ASM = nasm
 LD  = ld
 
-ASMFLAGS = -f elf64 -I src/kernel/
-LDFLAGS  = -m elf_x86_64 -nostdlib -static -z max-page-size=0x1000 --no-warn-rwx-segments -T src/kernel/linker.ld
+ASMFLAGS = -f elf64 -I src/kernel/ -I src/boot
+LDFLAGS  = -m elf_x86_64 -nostdlib -static -z max-page-size=0x1000 --no-warn-rwx-segments -T linker.ld
 
 LIMINE_DIR = /opt/limine
 ISO_DIR    = build/iso_root
@@ -20,7 +20,7 @@ build/%.o: src/kernel/%.asm $(INCS)
 	@printf "  AS      %s\n" $@
 	@$(ASM) $(ASMFLAGS) $< -o $@
 
-$(KERNEL_ELF): $(OBJS) src/kernel/linker.ld
+$(KERNEL_ELF): $(OBJS) linker.ld
 	@printf "  LD      %s\n" $@
 	@$(LD) $(LDFLAGS) $(OBJS) -o $@
 

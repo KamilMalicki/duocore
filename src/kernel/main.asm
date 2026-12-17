@@ -11,15 +11,15 @@ extern cpu_print_info
 
 extern mem_init
 
+extern fb_init
+
+extern rtc_init
+
 COM1 equ 0x3F8
 
 section .rodata
-    version:              db "0.0.2", 13, 10, 0
+    version:              db "0.0.3", 13, 10, 0
     msg:                  db  13, 10, "Welcome in DUO-CORE ", 13, 10, "Written by Kamil Malicki", 13, 10, "Github: https://github.com/KamilMalicki/DuoCore", 13, 10, 0
-    
-    ; ### CPU
-    CPU_Vendor_label:     db 13, 10, "CPU Vendor: ", 0
-    CPU_Brand_label:      db 13, 10, "CPU Brand: ", 0
 
 section .bss
 align 16
@@ -48,6 +48,12 @@ _start:
 
     ; PART 3 [MEMORY]
     call mem_init
+
+    ; PART 4 [FB/GPU]
+    call fb_init
+
+    ; PART 5 [RTC REAL TIME CLOCK]
+    call rtc_init
 
 .halt:
     cli
