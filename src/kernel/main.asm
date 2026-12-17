@@ -8,17 +8,16 @@ extern serial_print_hex
 
 extern cpu_init
 extern cpu_print_info
-
 extern mem_init
-
 extern fb_init
-
 extern rtc_init
+extern speaker_beep
+extern pci_init
 
 COM1 equ 0x3F8
 
 section .rodata
-    version:              db "0.0.3", 13, 10, 0
+    version:              db "0.0.4", 13, 10, 0
     msg:                  db  13, 10, "Welcome in DUO-CORE ", 13, 10, "Written by Kamil Malicki", 13, 10, "Github: https://github.com/KamilMalicki/DuoCore", 13, 10, 0
 
 section .bss
@@ -35,26 +34,19 @@ _start:
 
     call serial_init
 
-    ; PART 1 [HELLO AND VERSION]
+    
     lea rsi, [rel msg]
     call serial_print
-
     lea rsi, [rel version]
-    call serial_print
-
-    ; PART 2 [CPU]
-    call cpu_init
-    call cpu_print_info
-
-    ; PART 3 [MEMORY]
-    call mem_init
-
-    ; PART 4 [FB/GPU]
-    call fb_init
-
-    ; PART 5 [RTC REAL TIME CLOCK]
-    call rtc_init
-
+    call serial_print   ; PART 1 [HELLO AND VERSION]
+    call cpu_init       ; PART 2 [CPU]
+    call cpu_print_info ; PRINTING CPU INFORMATION BECAUSE I DIDNT MAKE IT IN ONE FUNCTION
+    call mem_init       ; PART 3 [MEMORY]
+    call fb_init        ; PART 4 [FB/GPU]
+    call rtc_init       ; PART 5 [RTC REAL TIME CLOCK]
+    call speaker_beep   ; PART 6 [BEEP]
+    call pci_init       ; PART 7 [PCI]
+    
 .halt:
     cli
     hlt
