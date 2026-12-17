@@ -9,14 +9,13 @@ extern serial_print_hex
 extern cpu_init
 extern cpu_print_info
 
+extern mem_init
+
 COM1 equ 0x3F8
 
 section .rodata
     version:              db "0.0.2", 13, 10, 0
-    msg:                  db  13, 10, 
-                            "Welcome in DUO-CORE ", 13, 10,
-                            "Written by Kamil Malicki", 13, 10,
-                            "Github: https://github.com/KamilMalicki/DuoCore", 13, 10, 0
+    msg:                  db  13, 10, "Welcome in DUO-CORE ", 13, 10, "Written by Kamil Malicki", 13, 10, "Github: https://github.com/KamilMalicki/DuoCore", 13, 10, 0
     
     ; ### CPU
     CPU_Vendor_label:     db 13, 10, "CPU Vendor: ", 0
@@ -46,6 +45,9 @@ _start:
     ; PART 2 [CPU]
     call cpu_init
     call cpu_print_info
+
+    ; PART 3 [MEMORY]
+    call mem_init
 
 .halt:
     cli
