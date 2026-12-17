@@ -13,11 +13,12 @@ extern fb_init
 extern rtc_init
 extern speaker_beep
 extern pci_init
-
-COM1 equ 0x3F8
+extern gdt_init
+extern idt_init
+extern pic_init
 
 section .rodata
-    version:              db "0.0.4", 13, 10, 0
+    version:              db "0.0.5", 13, 10, 0
     msg:                  db  13, 10, "Welcome in DUO-CORE ", 13, 10, "Written by Kamil Malicki", 13, 10, "Github: https://github.com/KamilMalicki/DuoCore", 13, 10, 0
 
 section .bss
@@ -38,15 +39,19 @@ _start:
     lea rsi, [rel msg]
     call serial_print
     lea rsi, [rel version]
-    call serial_print   ; PART 1 [HELLO AND VERSION]
-    call cpu_init       ; PART 2 [CPU]
+    call serial_print   ; PART 1    [HELLO AND VERSION]
+    call gdt_init       ; PART 8    [GDT]
+    call idt_init       ; PART 9    [IDT]
+    call pic_init       ; PART 10   [PIC]
+    call cpu_init       ; PART 2    [CPU]
     call cpu_print_info ; PRINTING CPU INFORMATION BECAUSE I DIDNT MAKE IT IN ONE FUNCTION
-    call mem_init       ; PART 3 [MEMORY]
-    call fb_init        ; PART 4 [FB/GPU]
-    call rtc_init       ; PART 5 [RTC REAL TIME CLOCK]
-    call speaker_beep   ; PART 6 [BEEP]
-    call pci_init       ; PART 7 [PCI]
+    call mem_init       ; PART 3    [MEMORY]
+    call fb_init        ; PART 4    [FB/GPU]
+    call rtc_init       ; PART 5    [RTC REAL TIME CLOCK]
+    call speaker_beep   ; PART 6    [BEEP]
+    call pci_init       ; PART 7    [PCI]
     
+
 .halt:
     cli
     hlt
