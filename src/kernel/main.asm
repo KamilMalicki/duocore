@@ -16,10 +16,21 @@ extern pci_init
 extern gdt_init
 extern idt_init
 extern pic_init
+extern pmm_init
+extern pmm_alloc_frame
+extern pmm_free_frame
+extern vmm_init
+extern vmm_map_page
+extern vmm_pml4
 
 section .rodata
-    version:              db "0.0.5", 13, 10, 0
+    version:              db "0.0.6", 13, 10, 0
     msg:                  db  13, 10, "Welcome in DUO-CORE ", 13, 10, "Written by Kamil Malicki", 13, 10, "Github: https://github.com/KamilMalicki/DuoCore", 13, 10, 0
+    str_pmm_t1:           db "PMM Test: alloc A = ", 0
+    str_pmm_t2:           db "PMM Test: alloc B = ", 0
+    str_pmm_t3:           db "PMM Test: free A", 13, 10, 0
+    str_pmm_t4:           db "PMM Test: alloc C = ", 0
+    str_nl:               db 13, 10, 0
 
 section .bss
 align 16
@@ -50,6 +61,9 @@ _start:
     call rtc_init       ; PART 5    [RTC REAL TIME CLOCK]
     call speaker_beep   ; PART 6    [BEEP]
     call pci_init       ; PART 7    [PCI]
+    call pmm_init       ; PART 11   [PMM]
+    call vmm_init       ; PART 12   [VMM]
+    call vmm_map_page   ; PART 12.5 [VMP]
     
 
 .halt:
