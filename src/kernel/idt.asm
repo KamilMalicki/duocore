@@ -3,6 +3,7 @@ bits 64
 extern serial_print
 extern serial_print_dec
 
+global idt_set_user_gate
 global idt_init
 global idt_set_gate
 
@@ -59,15 +60,10 @@ exception_handler:
     cli
     push rsi
     push rax
-
     lea rsi, [rel str_panic]
     call serial_print
-
-    mov rax, rdi            ; numer wyjątku przekazany przez stub
+    mov rax, rdi            ; numer wyjątku
     call serial_print_dec
-
-    lea rsi, [rel str_halt]
-    call serial_print
 
 .halt_loop:
     hlt
@@ -131,5 +127,28 @@ idt_init:
     pop rdi
     pop rcx
     pop rbx
+    pop rax
+    ret
+
+idt_set_user_gate:
+    push rax
+    push rcx
+    push rdx
+    movzx rcx, dil
+    shl rcx, 4
+    lea rdx, [rel idt_table]
+    add rdx, rcx
+    mov rax, rsi
+    mov word [rdx + 0], ax
+    mov word [rdx + 2], 0x08
+    mov byte [rdx + 4], 0
+    mov byte [rdx + 5], 0xEE    ; <-- JEDYNA RÓŻNICA: DPL=3!
+    shr rax, 16
+    mov word [rdx + 6], ax
+    shr rax, 16
+    mov dword [rdx + 8], eax
+    mov dword [rdx + 12], 0
+    pop rdx
+    pop rcx
     pop rax
     ret

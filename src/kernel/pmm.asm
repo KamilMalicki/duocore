@@ -25,8 +25,6 @@ pmm_free_frames:    resq 1
 
 section .text
 
-; Ustawia bit (zajmuje ramkę)
-; Wejście: rax = numer ramki (0..MAX_FRAMES-1)
 bitmap_set:
     push rcx
     push rdx
@@ -51,8 +49,6 @@ bitmap_set:
     pop rcx
     ret
 
-; Czyści bit (zwalnia ramkę)
-; Wejście: rax = numer ramki (0..MAX_FRAMES-1)
 bitmap_clear:
     push rcx
     push rdx
@@ -78,12 +74,10 @@ bitmap_clear:
     pop rcx
     ret
 
-; Zwalnia jedną stronę fizyczną
-; Wejście: rdi = adres fizyczny (wyrównany do 4096)
 pmm_free_frame:
     push rax
     mov rax, rdi
-    shr rax, 12                 ; adres / 4096 = numer ramki
+    shr rax, 12               
     cmp rax, MAX_FRAMES
     jae .done
     call bitmap_clear
@@ -92,8 +86,6 @@ pmm_free_frame:
     pop rax
     ret
 
-; Alokuje jedną wolną stronę fizyczną (4 KB)
-; Wyjście: rax = adres fizyczny strony (lub 0 jeśli brak pamięci)
 pmm_alloc_frame:
     push rbx
     push rcx
@@ -101,33 +93,32 @@ pmm_alloc_frame:
     push rsi
 
     lea rsi, [rel pmm_bitmap]
-    xor rbx, rbx                ; indeks bajtu (0..BITMAP_BYTES-1)
+    xor rbx, rbx                
 
 .byte_loop:
     cmp rbx, BITMAP_BYTES
     jge .oom
 
     mov al, [rsi + rbx]
-    cmp al, 0xFF                ; jeśli wszystkie 8 bitów = 1, bajt pełny
+    cmp al, 0xFF          
     je .next_byte
 
-    ; Znajdź pierwszy wyzerowany bit (0..7)
     xor rcx, rcx
 .bit_loop:
     cmp rcx, 8
     jge .next_byte
-    bt eax, ecx                 ; sprawdź bit ecx w eax
-    jnc .found                  ; Carry=0 oznacza bit wolny!
+    bt eax, ecx                
+    jnc .found                  
     inc rcx
     jmp .bit_loop
 
 .found:
     mov rax, rbx
-    shl rax, 3                  ; rbx * 8
-    add rax, rcx                ; numer ramki
-    call bitmap_set             ; oznacz jako zajętą
+    shl rax, 3               
+    add rax, rcx               
+    call bitmap_set           
     dec qword [rel pmm_free_frames]
-    shl rax, 12                 ; numer ramki * 4096 = adres fizyczny
+    shl rax, 12                 
     jmp .done
 
 .next_byte:
@@ -154,7 +145,6 @@ pmm_init:
     push r13
     push r14
 
-    ; 1. Wypełnij całą bitmapę jedynkami (wszystko zajęte)
     lea rdi, [rel pmm_bitmap]
     mov rcx, BITMAP_BYTES / 8
     mov rax, -1                 ; 0xFFFFFFFFFFFFFFFF
@@ -162,35 +152,32 @@ pmm_init:
 
     mov qword [rel pmm_free_frames], 0
 
-    ; 2. Pobierz mapę pamięci z Limine
     mov rax, [rel limine_memmap_request + 40]
     test rax, rax
     jz .end
 
-    mov r12, [rax + 8]          ; entry_count
-    mov r13, [rax + 16]         ; entries (tablica wskaźników)
-    xor r14, r14                ; i = 0
-
+    mov r12, [rax + 8]         
+    mov r13, [rax + 16]        
+    xor r14, r14             
 .entry_loop:
     cmp r14, r12
     jge .finish
 
-    mov rbx, [r13 + r14 * 8]    ; wskaźnik do limine_memmap_entry
-    mov rcx, [rbx + 16]         ; type
-    test rcx, rcx               ; 0 == LIMINE_MEMMAP_USABLE
+    mov rbx, [r13 + r14 * 8]   
+    mov rcx, [rbx + 16]        
+    test rcx, rcx              
     jnz .next_entry
 
     mov rax, [rbx + 0]          ; base
     mov rdx, [rbx + 8]          ; length
     add rdx, rax                ; end = base + length
 
-    ; Przejdź po stronach 4 KB w tym regionie
 .page_loop:
     cmp rax, rdx
     jae .next_entry
 
     push rax
-    shr rax, 12                 ; numer ramki
+    shr rax, 12                 
     cmp rax, MAX_FRAMES
     jae .skip_page
     call bitmap_clear
@@ -206,11 +193,9 @@ pmm_init:
     jmp .entry_loop
 
 .finish:
-    ; 3. Zawsze zablokuj stronę 0x0 (NULL)
     xor rax, rax
     call bitmap_set
 
-    ; Wypisz podsumowanie na COM1
     lea rsi, [rel str_pmm_hdr]
     call serial_print
 
@@ -221,7 +206,7 @@ pmm_init:
     call serial_print
 
     mov rax, [rel pmm_free_frames]
-    shr rax, 8                  ; (frames * 4 KB) / 1024 KB = frames / 256
+    shr rax, 8                  
     call serial_print_dec
 
     lea rsi, [rel str_pmm_mb]
