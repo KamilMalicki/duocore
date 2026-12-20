@@ -7,6 +7,11 @@ LDFLAGS  = -m elf_x86_64 -nostdlib -static -z max-page-size=0x1000 --no-warn-rwx
 LIMINE_DIR = /opt/limine
 ISO_DIR    = build/iso_root
 KERNEL_ELF = build/kernel.elf
+
+INITRD_SRC  = initrd_src
+INITRD_TAR  = build/initrd.tar
+INITRD_SRCS = $(wildcard $(INITRD_SRC)/*)
+
 ISO_FILE   = build/duocore.iso
 
 SRCS = $(wildcard src/kernel/*.asm)
@@ -24,10 +29,21 @@ $(KERNEL_ELF): $(OBJS) linker.ld
 	@printf "  LD      %s\n" $@
 	@$(LD) $(LDFLAGS) $(OBJS) -o $@
 
-$(ISO_FILE): $(KERNEL_ELF) src/boot/limine.conf
+
+$(INITRD_TAR): $(INITRD_SRCS)
+	@mkdir -p $(INITRD_SRC) build
+	@if [ -z "$$(ls -A $(INITRD_SRC) 2>/dev/null)" ]; then \
+		printf 'hello DUOCORE\n' > $(INITRD_SRC)/lmainapp.lua; \
+	fi
+	@rm -f $@
+	@printf "  TAR     %s\n" $@
+	@tar -cf $@ -C $(INITRD_SRC) .
+
+$(ISO_FILE): $(KERNEL_ELF) $(INITRD_TAR) src/boot/limine.conf
 	@printf "  ISO     %s\n" $@
 	@mkdir -p $(ISO_DIR)/boot/limine $(ISO_DIR)/EFI/BOOT
 	@cp $(KERNEL_ELF) $(ISO_DIR)/boot/
+	@cp $(INITRD_TAR) $(ISO_DIR)/boot/
 	@cp src/boot/limine.conf $(ISO_DIR)/boot/limine/
 	@cp $(LIMINE_DIR)/limine-bios.sys $(LIMINE_DIR)/limine-bios-cd.bin $(LIMINE_DIR)/limine-uefi-cd.bin $(ISO_DIR)/boot/limine/
 	@cp $(LIMINE_DIR)/BOOTX64.EFI $(ISO_DIR)/EFI/BOOT/
@@ -42,3 +58,6 @@ $(ISO_FILE): $(KERNEL_ELF) src/boot/limine.conf
 clean:
 	@printf "  CLEAN   build/\n"
 	@rm -rf build
+
+
+.PHONY: all clean initrd

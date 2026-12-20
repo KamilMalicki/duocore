@@ -25,11 +25,12 @@ extern vmm_pml4
 extern tss_init
 extern sched_init
 extern kbd_init
+extern initrd_init
 
 global stack_top
 
 section .rodata
-    version:              db "0.0.8", 13, 10, 0
+    version:              db "0.1.0", 13, 10, 0
     msg:                  db  13, 10, "Welcome in DUO-CORE ", 13, 10, "Written by Kamil Malicki", 13, 10, "Github: https://github.com/KamilMalicki/DuoCore", 13, 10, 0
     str_pmm_t1:           db "PMM Test: alloc A = ", 0
     str_pmm_t2:           db "PMM Test: alloc B = ", 0
@@ -70,8 +71,8 @@ _start:
     call pci_init       ; PART 7    [PCI]
     call pmm_init       ; PART 11   [PMM]
     call vmm_init       ; PART 12   [VMM]
-    
     call sched_init
+    call initrd_init
 
     extern enter_ring3
     call enter_ring3
