@@ -2,6 +2,7 @@ bits 64
 
 extern idt_set_gate
 extern serial_print
+extern sched_switch
 
 global pic_init
 global pit_ticks
@@ -14,16 +15,48 @@ section .bss
 
 section .text
 
-; Handler dla IRQ0 (wektor 32 - Timer PIT)
 irq0_handler:
     push rax
+    push rbx
+    push rcx
+    push rdx
+    push rsi
+    push rdi
+    push rbp
+    push r8
+    push r9
+    push r10
+    push r11
+    push r12
+    push r13
+    push r14
+    push r15
 
     inc qword [rel pit_ticks]
 
-    ; Wyślij EOI (End Of Interrupt) do Master PIC
+    ; Wyślij EOI do Master PIC
     mov al, 0x20
     out 0x20, al
 
+    ; Wywołaj scheduler: rdi = stary RSP -> rax = nowy RSP
+    mov rdi, rsp
+    call sched_switch
+    mov rsp, rax
+
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop r11
+    pop r10
+    pop r9
+    pop r8
+    pop rbp
+    pop rdi
+    pop rsi
+    pop rdx
+    pop rcx
+    pop rbx
     pop rax
     iretq
 
